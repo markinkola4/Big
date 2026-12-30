@@ -1,0 +1,37 @@
+name: Камень-ножницы-бумага
+
+on:
+  workflow_dispatch:
+    inputs:
+      move:
+        description: 'Ваш ход'
+        required: true
+        default: 'камень'
+        type: choice
+        options:
+          - камень
+          - ножницы
+          - бумага
+
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Играем
+        env:
+          YOU: ${{ inputs.move }}
+        run: |
+          moves=(камень ножницы бумага)
+          bot="${moves[$RANDOM % 3]}"
+          echo "Ваш ход: $YOU"
+          echo "Ход соперника: $bot"
+          if [ "$YOU" = "$bot" ]; then
+            echo "Ничья"
+            exit 0
+          fi
+          case "$YOU-$bot" in
+            камень-ножницы|ножницы-бумага|бумага-камень)
+              echo "Вы победили" ;;
+            *)
+              echo "Победил соперник" ;;
+          esac
